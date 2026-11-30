@@ -179,6 +179,11 @@ Cada brincadeira pertence a um evento e tem os campos:
 - [T15] **Equilibrar também por categoria**: cada time com o mesmo número (±1) de crianças e o mesmo número (±1) de jovens.
 - [T16] **Imagem do time**: upload pelo administrador; se não informar, usa um **conjunto padrão de cores e ícones**.
 - [T17] **Após a confirmação o administrador ainda pode editar.** Ao editar, o WhatsApp é **reenviado somente para quem mudou** (o jovem movido, os pais das crianças movidas e os responsáveis vinculados a elas).
+- [T18] **Categorias que formam cada time (levantamento aberto em 30/11/2026).** O cadastro do time passa a ter um campo informando **quais categorias** aquele time será formado (crianças, jovens, ou ambas). Caso concreto: 5 times, 4 somente de jovens e 1 somente de crianças. Hoje o time não tem esse campo e a montagem espalha crianças e jovens por todos os times por construção (T15), ou seja, faz o oposto. Premissas registradas, **a confirmar**:
+  - P1: o campo é **multisseleção** (um time pode aceitar mais de uma categoria); o padrão de um time novo é "crianças e jovens", preservando o comportamento atual e os eventos já montados.
+  - P2: a restrição é **dura**, validada também no banco: `salvar_montagem` recusa alocar inscrito em time de categoria incompatível, não só a interface.
+  - P3: T15 (equilíbrio por categoria) passa a valer **dentro de cada grupo de times que aceita a mesma categoria**, não entre todos os times.
+  - P4: T4 e T14 deixam de ser garantias quando só existe **um** time de uma categoria — ver as dúvidas abertas abaixo.
 
 **Consequência de T14 na inscrição (validação preventiva)**
 - Ao escolher um responsável para um filho, a busca **exclui jovens já vinculados a um irmão** desse filho em qualquer brincadeira de pais e filhos do evento. Motivo: o responsável precisa ficar no time da criança, e irmãos ficam em times diferentes; vincular o mesmo jovem a dois irmãos seria impossível de montar.
@@ -250,7 +255,14 @@ Referência visual: template do designer (`recreativa-design-system/site/prototi
 - Brincadeiras **individuais** (um contra o outro): o sistema **não sorteia confrontos**; só lista os participantes. Os confrontos são feitos no dia.
 
 ## Pontos ainda em aberto
-_(nenhum; página inicial P1–P12 respondida em 17/09/2026: 1 sim, 2 todas as seções, 3 completa, 4 recomendado, 5 por evento, 6 sempre)_
+_(página inicial P1–P12 respondida em 17/09/2026: 1 sim, 2 todas as seções, 3 completa, 4 recomendado, 5 por evento, 6 sempre)_
+
+Abertos em 30/11/2026, sobre T18 (categorias por time):
+1. Quando a criança só cabe no time de crianças e o responsável vinculado é jovem, **qual regra cede**: a categoria do time (a dupla se separa e T14 vira só aviso), o vínculo (a criança acompanha o responsável e fura a categoria), ou o vínculo passa a valer apenas nas brincadeiras de pais e filhos?
+2. Com um único time de crianças, **irmãos de ≤ 8 anos ficarão sempre juntos** (T4 impossível). Confirma que para crianças isso passa a ser apenas um aviso?
+3. A validação preventiva na inscrição (busca de responsável que exclui jovens já vinculados a um irmão) **continua valendo** como está, ou precisa acompanhar a nova regra?
+4. Um time pode ficar **sem nenhuma categoria marcada** (fora da montagem, só decorativo), ou o campo é obrigatório com ao menos uma?
+5. Se existirem inscritos de uma categoria e **nenhum time** que a aceite, a montagem deve **bloquear** com erro ou montar o resto e avisar?
 
 ---
 
