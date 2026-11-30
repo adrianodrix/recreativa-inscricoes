@@ -1,9 +1,17 @@
 import "server-only";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
-import type { Alocacao, EntradaMontagem, PessoaTime, VinculoResponsavel } from "./tipos";
+import type { Alocacao, CategoriaTime, EntradaMontagem, PessoaTime, TimeDef, VinculoResponsavel } from "./tipos";
 
 export type TimeLinha = Database["public"]["Tables"]["times"]["Row"];
+export type CategoriaTimeBanco = Database["public"]["Enums"]["categoria_time"];
+
+/* O banco fala no plural ('criancas'); o módulo puro, no singular ('crianca'). */
+const DO_BANCO: Record<CategoriaTimeBanco, CategoriaTime> = { criancas: "crianca", jovens: "jovem" };
+const PARA_BANCO: Record<CategoriaTime, CategoriaTimeBanco> = { crianca: "criancas", jovem: "jovens" };
+
+export const categoriasDoBanco = (valores: CategoriaTimeBanco[]): CategoriaTime[] => valores.map((v) => DO_BANCO[v]);
+export const categoriasParaBanco = (valores: CategoriaTime[]): CategoriaTimeBanco[] => valores.map((v) => PARA_BANCO[v]);
 
 export interface TimeComContagem extends TimeLinha {
   membros: number;
@@ -39,7 +47,7 @@ export async function carregarMontagem(eventoId: string, semente: number | null)
   const [inscritos, participantes, times, membros] = await Promise.all([
     supabase.from("inscritos").select("id, nome_completo, idade, casado, vinculo, inscrito_principal_id").eq("evento_id", eventoId),
     supabase.from("participantes").select("participacao_id, inscrito_id, papel").eq("evento_id", eventoId).in("papel", ["filho", "responsavel"]),
-    supabase.from("times").select("id, nome").eq("evento_id", eventoId).order("ordem").order("nome"),
+    supabase.from("times").select("id, nome, categorias").eq("evento_id", eventoId).order("ordem").order("nome"),
     supabase.from("membros_time").select("inscrito_id, time_id, time_notificado_id").eq("evento_id", eventoId),
   ]);
   if (inscritos.error) throw new Error(`Falha ao carregar inscritos: ${inscritos.error.message}`);
@@ -78,7 +86,7 @@ export async function carregarMontagem(eventoId: string, semente: number | null)
   }
 
   return {
-    entrada: { pessoas, vinculos, times: (times.data ?? []).map((t) => ({ id: t.id, nome: t.nome })), semente: semente ?? undefined },
+    entrada: { pessoas, vinculos, times: paraTimeDef(times.data ?? []), semente: semente ?? undefined },
     alocacao,
     alocacaoNotificada,
   };
@@ -102,3 +110,6 @@ export async function listarMembrosDoTime(eventoId: string, timeId: string): Pro
   const { data: inscritos } = await supabase.from("inscritos").select("id, nome_completo, apelido, idade").eq("evento_id", eventoId).in("id", ids).order("nome_completo");
   return (inscritos ?? []).map((i) => ({ id: i.id, nome: i.nome_completo, apelido: i.apelido, idade: i.idade, categoria: i.idade <= 8 ? "crianca" : "jovem" }));
 }
+
+const paraTimeDef = (linhas: { id: string; nome: string; categorias: CategoriaTimeBanco[] }[]): TimeDef[] =>
+  linhas.map((t) => ({ id: t.id, nome: t.nome, categorias: categoriasDoBanco(t.categorias) }));

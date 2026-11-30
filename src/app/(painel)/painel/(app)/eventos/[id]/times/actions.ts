@@ -28,7 +28,8 @@ const rota = (eventoId: string) => `/painel/eventos/${eventoId}/times`;
 
 export async function salvarTime(eventoId: string, id: string | null, _: EstadoFormTime, form: FormData): Promise<EstadoFormTime> {
   await exigirPerfil("gerir_times");
-  const dados = schemaTime.safeParse(Object.fromEntries(form));
+  /* Checkbox múltiplo: Object.fromEntries manteria só o último valor. */
+  const dados = schemaTime.safeParse({ ...Object.fromEntries(form), categorias: form.getAll("categorias") });
   if (!dados.success) return { erros: errosPorCampo(dados.error), erro: "Confira os campos." };
   const supabase = await criarClienteServidor();
   const linha = { ...dados.data, evento_id: eventoId };
@@ -89,6 +90,7 @@ const MENSAGENS: Record<string, string> = {
   montagem_vazia: "Monte ou salve os times antes de confirmar.",
   inscrito_nao_elegivel: "A alocação inclui alguém que não entra em times (só crianças e jovens).",
   time_invalido: "A alocação aponta para um time que não existe mais. Recarregue a página.",
+  inscrito_fora_da_categoria: "A alocação põe alguém em um time que não é formado pela categoria dele.",
   sem_permissao: "Só administradores podem gerenciar times.",
 };
 

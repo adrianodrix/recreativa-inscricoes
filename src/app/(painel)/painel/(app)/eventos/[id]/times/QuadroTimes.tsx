@@ -19,7 +19,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Alerta } from "@/components/formulario/Alerta";
 import { avaliarAlocacao } from "@/lib/times/avaliar";
 import type { DadosMontagem, TimeComContagem } from "@/lib/times/consultas";
-import type { Alocacao } from "@/lib/times/tipos";
+import { rotuloCategoria, type Alocacao } from "@/lib/times/tipos";
 import { confirmarMontagemAction, montarTimesAction, reordenarTimes, salvarAlocacaoAction } from "./actions";
 import { ColunaTime } from "./ColunaTime";
 import styles from "./quadro.module.css";
@@ -121,7 +121,7 @@ export function QuadroTimes({ eventoId, dados, times, status, inscricoesEncerrad
         const texto =
           e.codigo === "TIMES_INSUFICIENTES" ? "Cadastre pelo menos 2 times."
           : e.codigo === "SEM_ELEGIVEIS" ? "Nenhuma criança ou jovem inscrito ainda."
-          : `Conflito: o mesmo responsável está vinculado a irmãos (${e.conflitos.map((c) => c.map((p) => p.nome).join(" e ")).join("; ")}). Troque o responsável de uma das duplas.`;
+          : `Nenhum time é formado por ${rotuloCategoria(e.categoria)}, e ${e.pessoas} ${e.pessoas === 1 ? "pessoa ficaria" : "pessoas ficariam"} sem time. Marque essa categoria em algum time.`;
         setMensagem({ tipo: "danger", texto });
         return;
       }

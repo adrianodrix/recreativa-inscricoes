@@ -19,7 +19,6 @@ const MENSAGENS: Record<string, string> = {
   comida_idade: "Comida e bebida só para maiores de 12 anos.",
   brincadeira_lotada: "Esta brincadeira lotou enquanto você preenchia.",
   parceiro_ocupado: "Esta pessoa já está nesta brincadeira. Escolha outro parceiro.",
-  responsavel_irmao: "Esse responsável já acompanha um irmão. Escolha outro.",
   responsavel_invalido: "Responsável inválido. Faça a busca de novo.",
   nao_elegivel: "Esta pessoa não se encaixa nesta brincadeira.",
   whatsapp_obrigatorio: "Informe o WhatsApp para participar das brincadeiras.",
@@ -52,7 +51,6 @@ export function etapaDoErro(erro: ErroInscricao, etapas: Etapa[]): string {
       return key && existe(`comida:${key}`) ? `comida:${key}` : "resumo";
     case "brincadeira_lotada":
     case "parceiro_ocupado":
-    case "responsavel_irmao":
     case "responsavel_invalido":
     case "nao_elegivel":
       return (

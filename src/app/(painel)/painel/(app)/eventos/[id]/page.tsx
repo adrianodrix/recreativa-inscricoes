@@ -85,7 +85,7 @@ export default async function PaginaEvento({ params, searchParams }: Props) {
         <PainelStatus evento={evento} perfil={usuario.perfil} passo={passo} />
         <CartaoCategorias eventoId={id} contagem={resumo.porCategoria} />
         <CartaoBrincadeiras eventoId={id} perfil={usuario.perfil} brincadeiras={brincadeiras} />
-        <CartaoTimes eventoId={id} perfil={usuario.perfil} times={times} elegiveis={elegiveis} montagem={evento.montagem_status} />
+        <CartaoTimes eventoId={id} perfil={usuario.perfil} times={times} porCategoria={{ crianca: resumo.porCategoria.crianca, jovem: resumo.porCategoria.jovem }} montagem={evento.montagem_status} />
         <CartaoComida eventoId={id} perfil={usuario.perfil} limites={evento.limites} contagem={resumo.comida} />
         <CartaoPaginaInicial
           eventoId={id}

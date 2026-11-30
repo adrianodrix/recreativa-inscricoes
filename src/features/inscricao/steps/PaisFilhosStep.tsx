@@ -6,7 +6,7 @@ import { GameCard } from "@/components/inscricao/GameCard";
 import { PersonSearch, type PessoaEncontrada } from "@/components/inscricao/PersonSearch";
 import { useInscricao } from "../estado/InscricaoProvider";
 import type { Etapa } from "../modelo/etapas";
-import { duplaDoFilho, paiMaeDisponivel, papelDe, pessoasDoDraft, responsavelBloqueado } from "../modelo/regras";
+import { duplaDoFilho, paiMaeDisponivel, papelDe, pessoasDoDraft } from "../modelo/regras";
 import type { InscricaoDraft, Parceiro, PessoaKey } from "../modelo/tipos";
 import { StepShell } from "../ui/StepShell";
 import { primeiroNome } from "./BrincadeiraStep";
@@ -59,10 +59,6 @@ export function PaisFilhosStep({ etapa }: { etapa: Etapa }) {
       {filhos.map((filho, i) => {
         const atual = duplaDoFilho(draft, b.id, filho.key);
         const escolha = pendentes[filho.key] ? "responsavel" : escolhaDe(atual);
-        const bloqueados = draft.participacoes
-          .filter((p) => "filho" in p && p.parceiro.tipo === "responsavel")
-          .map((p) => ("filho" in p && p.parceiro.tipo === "responsavel" ? p.parceiro.inscritoId : ""))
-          .filter((id) => id && responsavelBloqueado(draft, id, filho.key));
         return (
           <div key={filho.key} className="rc-field campo-anima" style={{ "--i": i } as React.CSSProperties}>
             <label className="rc-label" htmlFor={`dupla-${filho.key}`}>
@@ -86,7 +82,7 @@ export function PaisFilhosStep({ etapa }: { etapa: Etapa }) {
               </p>
             )}
             {pendentes[filho.key] && (
-              <PersonSearch buscar={(termo) => buscarResponsaveis(evento.id, b.id, termo)} bloqueados={bloqueados} aoEscolher={(p) => escolherResponsavel(filho.key, p)} />
+              <PersonSearch buscar={(termo) => buscarResponsaveis(evento.id, b.id, termo)} aoEscolher={(p) => escolherResponsavel(filho.key, p)} />
             )}
           </div>
         );

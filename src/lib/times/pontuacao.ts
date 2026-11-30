@@ -1,7 +1,8 @@
-import type { PessoaTime } from "./tipos";
+import type { CategoriaTime, PessoaTime, TimeDef } from "./tipos";
 
 export interface EstadoTime {
   timeId: string;
+  categorias: CategoriaTime[];
   criancas: number;
   jovens: number;
   somaIdadeCriancas: number;
@@ -9,8 +10,16 @@ export interface EstadoTime {
   familias: Set<string>;
 }
 
-export function estadoVazio(timeId: string): EstadoTime {
-  return { timeId, criancas: 0, jovens: 0, somaIdadeCriancas: 0, somaIdadeJovens: 0, familias: new Set() };
+export function estadoVazio(time: TimeDef): EstadoTime {
+  return {
+    timeId: time.id,
+    categorias: time.categorias,
+    criancas: 0,
+    jovens: 0,
+    somaIdadeCriancas: 0,
+    somaIdadeJovens: 0,
+    familias: new Set(),
+  };
 }
 
 export function adicionar(estado: EstadoTime, pessoas: PessoaTime[]): EstadoTime {
@@ -31,17 +40,21 @@ export function adicionar(estado: EstadoTime, pessoas: PessoaTime[]): EstadoTime
 const media = (soma: number, n: number) => (n === 0 ? 0 : soma / n);
 const amplitude = (valores: number[]) => (valores.length ? Math.max(...valores) - Math.min(...valores) : 0);
 
+export const aceitamCategoria = (estados: EstadoTime[], categoria: CategoriaTime): EstadoTime[] =>
+  estados.filter((e) => e.categorias.includes(categoria));
+
 /*
  * Custo do desequilíbrio (T3/T15): a contagem por categoria domina (garante ±1);
- * a média de idade só desempata.
+ * a média de idade só desempata. T18: cada categoria é medida apenas entre os times que a
+ * aceitam — senão um time só de jovens manteria a amplitude de crianças alta para sempre.
  */
 export function custo(estados: EstadoTime[]): number {
-  const comCriancas = estados.filter((e) => e.criancas > 0);
-  const comJovens = estados.filter((e) => e.jovens > 0);
+  const criancas = aceitamCategoria(estados, "crianca");
+  const jovens = aceitamCategoria(estados, "jovem");
   return (
-    1000 * amplitude(estados.map((e) => e.criancas)) +
-    1000 * amplitude(estados.map((e) => e.jovens)) +
-    amplitude(comCriancas.map((e) => media(e.somaIdadeCriancas, e.criancas))) +
-    amplitude(comJovens.map((e) => media(e.somaIdadeJovens, e.jovens)))
+    1000 * amplitude(criancas.map((e) => e.criancas)) +
+    1000 * amplitude(jovens.map((e) => e.jovens)) +
+    amplitude(criancas.filter((e) => e.criancas > 0).map((e) => media(e.somaIdadeCriancas, e.criancas))) +
+    amplitude(jovens.filter((e) => e.jovens > 0).map((e) => media(e.somaIdadeJovens, e.jovens)))
   );
 }

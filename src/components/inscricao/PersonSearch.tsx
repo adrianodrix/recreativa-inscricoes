@@ -11,12 +11,11 @@ export interface PessoaEncontrada {
 
 interface Props {
   buscar: (termo: string) => Promise<PessoaEncontrada[]>;
-  bloqueados: string[];
   aoEscolher: (pessoa: PessoaEncontrada) => void;
 }
 
 /* Busca de responsável por nome (mínimo 3 letras), sem listar todos os jovens. */
-export function PersonSearch({ buscar, bloqueados, aoEscolher }: Props) {
+export function PersonSearch({ buscar, aoEscolher }: Props) {
   const id = useId();
   const [termo, setTermo] = useState("");
   const [resultados, setResultados] = useState<PessoaEncontrada[]>([]);
@@ -40,7 +39,7 @@ export function PersonSearch({ buscar, bloqueados, aoEscolher }: Props) {
       window.clearTimeout(t);
     };
   }, [termo, termoValido, buscar]);
-  const visiveis = termoValido ? resultados.filter((p) => !bloqueados.includes(p.id)) : [];
+  const visiveis = termoValido ? resultados : [];
 
   return (
     <div className="rc-field">

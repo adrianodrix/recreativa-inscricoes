@@ -106,16 +106,6 @@ export function paiMaeDisponivel(d: InscricaoDraft, brincadeiraId: string, filho
   return !parceirosOcupados(d, brincadeiraId, filho).some((p) => p.tipo === "pai_mae" && p.pessoa === pessoa);
 }
 
-/*
- * T14: um responsável fica no time da criança; irmãos ficam em times diferentes.
- * Logo o mesmo jovem não pode ser responsável de dois irmãos, em nenhuma brincadeira.
- */
-export function responsavelBloqueado(d: InscricaoDraft, inscritoId: string, filho: PessoaKey): boolean {
-  return d.participacoes.some(
-    (p) => "filho" in p && p.filho !== filho && p.parceiro.tipo === "responsavel" && p.parceiro.inscritoId === inscritoId,
-  );
-}
-
 export function papelDe(d: InscricaoDraft, pessoa: "principal" | "conjuge"): "pai" | "mae" {
   const principal = d.papelPrincipal ?? "pai";
   if (pessoa === "principal") return principal;

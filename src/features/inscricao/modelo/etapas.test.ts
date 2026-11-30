@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { montarEtapas } from "./etapas";
 import { eventoFixture, familia, solteiro35 } from "./fixtures";
-import { paiMaeDisponivel, pessoasDoDraft, responsavelBloqueado } from "./regras";
+import { paiMaeDisponivel, pessoasDoDraft } from "./regras";
 import { montarPayload } from "./payload";
 import { etapaDoErro } from "./erros";
 import { normalizarWhatsapp } from "./validacoes";
@@ -56,13 +56,6 @@ describe("regras de dupla", () => {
     expect(paiMaeDisponivel(d, pf, "filho:1", "principal")).toBe(false);
     expect(paiMaeDisponivel(d, pf, "filho:1", "conjuge")).toBe(true);
     expect(paiMaeDisponivel(d, pf, "filho:0", "principal")).toBe(true);
-  });
-
-  it("responsável vinculado a um irmão fica bloqueado para os demais", () => {
-    const d = { ...familia, participacoes: [{ brincadeiraId: pf, filho: "filho:0" as const, parceiro: { tipo: "responsavel" as const, inscritoId: "r1", nome: "Rafa", apelido: null } }] };
-    expect(responsavelBloqueado(d, "r1", "filho:1")).toBe(true);
-    expect(responsavelBloqueado(d, "r1", "filho:0")).toBe(false);
-    expect(responsavelBloqueado(d, "r2", "filho:1")).toBe(false);
   });
 });
 

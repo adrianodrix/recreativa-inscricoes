@@ -651,6 +651,7 @@ export type Database = {
       times: {
         Row: {
           atualizado_em: string
+          categorias: Database["public"]["Enums"]["categoria_time"][]
           cor_padrao: string
           criado_em: string
           evento_id: string
@@ -662,6 +663,7 @@ export type Database = {
         }
         Insert: {
           atualizado_em?: string
+          categorias?: Database["public"]["Enums"]["categoria_time"][]
           cor_padrao?: string
           criado_em?: string
           evento_id: string
@@ -673,6 +675,7 @@ export type Database = {
         }
         Update: {
           atualizado_em?: string
+          categorias?: Database["public"]["Enums"]["categoria_time"][]
           cor_padrao?: string
           criado_em?: string
           evento_id?: string
@@ -746,6 +749,10 @@ export type Database = {
           p_idade: number
         }
         Returns: boolean
+      }
+      categoria_time_do_inscrito: {
+        Args: { p_casado: boolean; p_idade: number }
+        Returns: Database["public"]["Enums"]["categoria_time"]
       }
       chamar_worker_whatsapp: { Args: never; Returns: undefined }
       comida_disponivel: { Args: { p_evento_id: string }; Returns: Json }
@@ -900,6 +907,7 @@ export type Database = {
     }
     Enums: {
       categoria_brincadeira: "casais" | "jovens" | "criancas" | "pais_e_filhos"
+      categoria_time: "criancas" | "jovens"
       formato_brincadeira: "individual" | "em_grupo"
       papel_participante:
         | "pessoa"
@@ -1053,6 +1061,7 @@ export const Constants = {
   public: {
     Enums: {
       categoria_brincadeira: ["casais", "jovens", "criancas", "pais_e_filhos"],
+      categoria_time: ["criancas", "jovens"],
       formato_brincadeira: ["individual", "em_grupo"],
       papel_participante: [
         "pessoa",

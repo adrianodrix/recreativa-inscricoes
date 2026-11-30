@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { avaliarAlocacao } from "./avaliar";
 import { calcularAfetados } from "./diff";
-import { gerarPessoas, QUATRO_TIMES } from "./fixtures";
+import { gerarPessoas, QUATRO_TIMES, TIMES_SEGREGADOS } from "./fixtures";
 import { montarTimes } from "./montar";
 import type { Alocacao, PessoaTime } from "./tipos";
 
@@ -36,31 +36,42 @@ describe("montarTimes", () => {
     expect(r.avisos).toHaveLength(0);
   });
 
-  it("responsável de duas crianças de famílias diferentes fica com as duas no mesmo time", () => {
-    const pessoas = gerarPessoas(8, 4);
-    const vinculos = [
-      { criancaId: "c0", responsavelId: "j1" },
-      { criancaId: "c2", responsavelId: "j1" },
-    ];
-    const r = montarTimes({ pessoas, vinculos, times: QUATRO_TIMES, semente: 3 });
+  it("T18: cada um só entra em time formado pela sua categoria", () => {
+    const pessoas = gerarPessoas(6, 12);
+    const r = montarTimes({ pessoas, vinculos: [], times: TIMES_SEGREGADOS, semente: 5 });
     if (!r.ok) throw new Error("falhou");
-    expect(r.alocacao.c0).toBe(r.alocacao.j1);
-    expect(r.alocacao.c2).toBe(r.alocacao.j1);
+    for (const p of pessoas) {
+      const time = TIMES_SEGREGADOS.find((t) => t.id === r.alocacao[p.id]);
+      expect(time?.categorias).toContain(p.categoria);
+    }
+    /* As 6 crianças cabem no único time de crianças; os 12 jovens se dividem pelos 4. */
+    expect(pessoas.filter((p) => r.alocacao[p.id] === "k1")).toHaveLength(6);
+    const jovens = ["j1", "j2", "j3", "j4"].map((id) => pessoas.filter((p) => r.alocacao[p.id] === id).length);
+    expect(jovens).toEqual([3, 3, 3, 3]);
   });
 
-  it("responsável vinculado a dois irmãos gera erro estruturado", () => {
-    const pessoas = gerarPessoas(4, 2);
-    const vinculos = [
-      { criancaId: "c0", responsavelId: "j1" },
-      { criancaId: "c1", responsavelId: "j1" }, // c0 e c1 são irmãos (fam0)
-    ];
-    const r = montarTimes({ pessoas, vinculos, times: QUATRO_TIMES, semente: 1 });
-    expect(r.ok).toBe(false);
-    if (r.ok) return;
-    expect(r.erro.codigo).toBe("IRMAOS_NA_MESMA_UNIDADE");
-    if (r.erro.codigo === "IRMAOS_NA_MESMA_UNIDADE") {
-      expect(r.erro.conflitos[0].map((p) => p.id).sort()).toEqual(["c0", "c1"]);
-    }
+  it("D1: a categoria vence o vínculo, e separar não gera aviso quando era inevitável", () => {
+    const pessoas = gerarPessoas(4, 4);
+    const vinculos = [{ criancaId: "c0", responsavelId: "j1" }];
+    const r = montarTimes({ pessoas, vinculos, times: TIMES_SEGREGADOS, semente: 3 });
+    if (!r.ok) throw new Error("falhou");
+    expect(r.alocacao.c0).toBe("k1");
+    expect(r.alocacao.j1).not.toBe("k1");
+    expect(r.avisos.filter((a) => a.tipo === "responsavel_separado")).toHaveLength(0);
+  });
+
+  it("D5: inscritos de uma categoria sem nenhum time travam a montagem", () => {
+    const soJovens = TIMES_SEGREGADOS.filter((t) => t.id !== "k1");
+    const r = montarTimes({ pessoas: gerarPessoas(3, 5), vinculos: [], times: soJovens, semente: 1 });
+    expect(r).toMatchObject({ ok: false, erro: { codigo: "SEM_TIME_PARA_CATEGORIA", categoria: "crianca", pessoas: 3 } });
+  });
+
+  it("D2: com um único time de crianças, irmãos ficam juntos e o aviso explica o motivo", () => {
+    const r = montarTimes({ pessoas: gerarPessoas(4, 2), vinculos: [], times: TIMES_SEGREGADOS, semente: 11 });
+    if (!r.ok) throw new Error("falhou");
+    expect(r.alocacao.c0).toBe(r.alocacao.c1);
+    const aviso = r.avisos.find((a) => a.tipo === "irmaos_juntos");
+    expect(aviso?.mensagem).toContain("só existe um time de crianças");
   });
 
   it("exige pelo menos 2 times e alguém elegível", () => {
@@ -80,12 +91,13 @@ describe("montarTimes", () => {
 });
 
 describe("avaliarAlocacao", () => {
-  it("detecta irmãos juntos, responsável separado e desbalanceamento", () => {
+  it("detecta irmãos juntos, responsável separado e desbalanceamento de cada categoria", () => {
     const pessoas = gerarPessoas(4, 2);
     const vinculos = [{ criancaId: "c2", responsavelId: "j0" }];
     const alocacao: Alocacao = { c0: "t1", c1: "t1", c2: "t2", c3: "t2", j0: "t3", j1: "t3" };
     const avisos = avaliarAlocacao({ pessoas, vinculos, times: QUATRO_TIMES }, alocacao);
-    expect(avisos.map((a) => a.tipo).sort()).toEqual(["desbalanceado", "irmaos_juntos", "irmaos_juntos", "responsavel_separado"]);
+    /* Dois "desbalanceado": T18 mede crianças e jovens em separado. */
+    expect(avisos.map((a) => a.tipo).sort()).toEqual(["desbalanceado", "desbalanceado", "irmaos_juntos", "irmaos_juntos", "responsavel_separado"]);
   });
 });
 

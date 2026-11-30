@@ -165,7 +165,7 @@ Cada brincadeira pertence a um evento e tem os campos:
 - [T1] **Times fixos por evento.** O mesmo time fica junto até o fim, passando por todas as brincadeiras em grupo. Não há times por brincadeira.
 - [T2] **Cadastro de times por evento.** Não há campo fixo de quantidade: o administrador **cadastra cada time** (nome e imagem) dentro do evento, e a quantidade total é o número de times cadastrados (ex.: 4 times cadastrados = 4 times). Varia por evento. A montagem exige pelo menos 2 times cadastrados.
 - [T3] Um time pode ter **várias idades**; o balanceamento é **por idade** e por **quantidade** (diferença máxima de 1 pessoa entre times).
-- [T4] **Irmãos** (filhos do mesmo inscrito principal) vão para **times diferentes**.
+- [T4] **Irmãos** (filhos do mesmo inscrito principal) vão para **times diferentes** — quando há time livre da categoria; com um único time da categoria vira aviso (T18/D2).
 - [T5] **Montagem em lote**, somente quando as **inscrições estiverem encerradas** (status efetivo encerrado, manual ou automático). O botão "Montar times" fica bloqueado enquanto abertas.
 - [T6] O administrador pode **editar, remontar e gerenciar** os times, com **arrastar e soltar** entre times.
 - [T7] Cada time tem **nome**, **imagem** e **quantidade de inscritos** (contagem exibida).
@@ -175,32 +175,32 @@ Cada brincadeira pertence a um evento e tem os campos:
 - [T11] Destinatários: **pais/mães** recebem o time de cada filho; **responsáveis** recebem o próprio time e os times das crianças com quem formam dupla; **jovens** recebem o próprio time.
 - [T12] **Brincadeiras de pais e filhos também valem por time.** A **dupla joga pelo time do filho**.
 - [T13] **Só crianças e jovens entram nos times.** Adultos (pais, mães, casais) não têm time; participam de pais e filhos pelo time do filho.
-- [T14] **Responsável (jovem) deve ficar no mesmo time da criança** com quem forma dupla. Continua valendo que **irmãos não podem estar no mesmo time**.
-- [T15] **Equilibrar também por categoria**: cada time com o mesmo número (±1) de crianças e o mesmo número (±1) de jovens.
+- [T14] ~~Responsável (jovem) deve ficar no mesmo time da criança.~~ **Revogado na montagem por T18/D1**: a categoria do time vence e a separação é só aviso. O vínculo continua valendo dentro das brincadeiras de pais e filhos.
+- [T15] **Equilibrar também por categoria**: mesmo número (±1) de crianças e de jovens — medido **entre os times que aceitam cada categoria** (T18/D3).
 - [T16] **Imagem do time**: upload pelo administrador; se não informar, usa um **conjunto padrão de cores e ícones**.
 - [T17] **Após a confirmação o administrador ainda pode editar.** Ao editar, o WhatsApp é **reenviado somente para quem mudou** (o jovem movido, os pais das crianças movidas e os responsáveis vinculados a elas).
-- [T18] **Categorias que formam cada time (levantamento aberto em 30/11/2026).** O cadastro do time passa a ter um campo informando **quais categorias** aquele time será formado (crianças, jovens, ou ambas). Caso concreto: 5 times, 4 somente de jovens e 1 somente de crianças. Hoje o time não tem esse campo e a montagem espalha crianças e jovens por todos os times por construção (T15), ou seja, faz o oposto. Premissas registradas, **a confirmar**:
-  - P1: o campo é **multisseleção** (um time pode aceitar mais de uma categoria); o padrão de um time novo é "crianças e jovens", preservando o comportamento atual e os eventos já montados.
-  - P2: a restrição é **dura**, validada também no banco: `salvar_montagem` recusa alocar inscrito em time de categoria incompatível, não só a interface.
-  - P3: T15 (equilíbrio por categoria) passa a valer **dentro de cada grupo de times que aceita a mesma categoria**, não entre todos os times.
-  - P4: T4 e T14 deixam de ser garantias quando só existe **um** time de uma categoria — ver as dúvidas abertas abaixo.
-  - **[D1] Decidido em 30/11/2026: a categoria do time vence.** A criança vai sempre para um time que aceite crianças, mesmo que o responsável vinculado seja jovem e caia em outro time. Na montagem, T14 deixa de ser restrição e passa a **aviso** (não bloqueia, não impede confirmar). O vínculo continua valendo integralmente dentro das brincadeiras de pais e filhos, onde já é validado.
+- [T18] **Categorias que formam cada time (implementado em 30/11/2026).** O cadastro do time tem um campo de multisseleção dizendo **quais categorias** o formam: crianças, jovens ou ambas. Caso que motivou: 5 times, 4 somente de jovens e 1 somente de crianças. Antes disso o time não tinha esse campo e a montagem espalhava crianças e jovens por todos os times por construção (T15), o oposto do pedido.
+  - **[D1] A categoria do time vence o vínculo.** A criança vai sempre para um time que aceite crianças, mesmo que o responsável vinculado seja jovem e caia em outro. Na montagem, T14 deixa de ser restrição e passa a **aviso** — e só aparece quando existia um time capaz de receber os dois, para não virar ruído. O vínculo continua valendo integralmente nas brincadeiras de pais e filhos.
+  - **[D2] Irmãos:** com um único time da categoria, irmãos ficam juntos e isso é apenas aviso (T4 deixa de ser garantia nessa faixa). A mensagem diz o motivo.
+  - **[D3] Validação na inscrição:** a regra `responsavel_irmao` saiu do cliente e do banco, por ter perdido a justificativa com D1. Agora um irmão mais velho pode acompanhar o irmão menor.
+  - **[D4] Campo obrigatório:** ao menos uma categoria por time, com as duas marcadas por padrão. Sem categoria o time nunca receberia ninguém e pareceria falha de montagem.
+  - **[D5] Categoria sem time:** a montagem **bloqueia** com `SEM_TIME_PARA_CATEGORIA`. Montar "o resto" deixaria gente sem time e, por T11, sem nenhum aviso de WhatsApp.
+  - Onde ficou: migration `0020_categorias_times.sql` (enum `categoria_time`, coluna `times.categorias` com check, `salvar_montagem` validando, `registrar_participacao` sem a regra antiga) e `src/lib/times` (montagem, pontuação por categoria, equilíbrio por grupo).
 
-**Consequência de T14 na inscrição (validação preventiva)**
-- Ao escolher um responsável para um filho, a busca **exclui jovens já vinculados a um irmão** desse filho em qualquer brincadeira de pais e filhos do evento. Motivo: o responsável precisa ficar no time da criança, e irmãos ficam em times diferentes; vincular o mesmo jovem a dois irmãos seria impossível de montar.
-- O mesmo vale ao contrário: um jovem só pode ser responsável de crianças que possam ficar no mesmo time.
+**Consequência de T14 na inscrição — removida em 30/11/2026 (T18/D3)**
+- A validação preventiva `responsavel_irmao` existia só para sustentar T14 + T4: ela recusava um responsável que fosse irmão da criança ou que já acompanhasse outro irmão dela. Com D1, o responsável não precisa mais ficar no time da criança, então a regra saiu do cliente e do banco. Efeito colateral desejado: **um irmão mais velho agora pode acompanhar o irmão menor** na dupla de pais e filhos.
 
 **Algoritmo de montagem**
 1. Reúne os inscritos elegíveis a times: **crianças (≤ 8) e jovens (solteiros 9–30)**.
-2. Agrupa em **unidades inseparáveis**: cada criança + os responsáveis (jovens) vinculados a ela, e, transitivamente, as crianças vinculadas a esses responsáveis. Quem não tem vínculo é uma unidade de 1 pessoa.
-3. Valida as unidades: se alguma contiver **irmãos**, a montagem é bloqueada e o painel mostra o conflito para o administrador resolver (trocar o responsável de uma das duplas).
-4. Ordena as unidades por tamanho decrescente e idade decrescente e distribui de forma **gulosa balanceada**: cada unidade vai para o time que minimiza o desequilíbrio (contagem de crianças, contagem de jovens e média de idade por categoria), respeitando a restrição de irmãos (o time não pode já ter um irmão de alguém da unidade). Para unidades de 1 pessoa isso equivale à distribuição em serpentina por idade.
+2. Confere se cada categoria presente tem ao menos um time que a aceite; se não, **bloqueia** com `SEM_TIME_PARA_CATEGORIA` dizendo quantos ficariam de fora (T18/D5).
+3. Ordena as pessoas por idade decrescente (com embaralhamento semeado para os empates). Não há mais unidades inseparáveis: o vínculo de responsável virou aviso (T18/D1).
+4. Distribui de forma **gulosa balanceada**: cada pessoa vai para o time que minimiza o desequilíbrio (contagem e média de idade por categoria, medidas só entre os times que aceitam a categoria), **entre os times formados pela categoria dela**, evitando os que já tenham um irmão seu. Sem time livre, aloca com aviso explicando o motivo.
 5. Semente aleatória por montagem, para "remontar" gerar uma distribuição diferente com o mesmo equilíbrio.
 6. Estados da montagem: `rascunho` (montado, editável) → `confirmado` (avisos enviados). Remontar descarta edições manuais com aviso de confirmação. Editar após confirmado gera reenvio só aos afetados (T17).
 7. Na edição manual (arrastar e soltar), o painel avisa, sem bloquear, quando a ação viola uma regra: irmãos no mesmo time, responsável separado da criança, times desbalanceados.
 
 **Modelo de dados dos times**
-- **Time**: evento, nome, imagem (upload; nulo = usa cor/ícone padrão), cor/ícone padrão, ordem. Quantidade de inscritos é calculada.
+- **Time**: evento, nome, **categorias que o formam** (`categoria_time[]`, ao menos uma; default as duas), imagem (upload; nulo = usa cor/ícone padrão), cor/ícone padrão, ordem. Quantidade de inscritos é calculada.
 - **Membro do time**: time, inscrito (somente crianças e jovens). Único (evento, inscrito).
 - **Montagem**: evento, status (rascunho | confirmado), confirmado em, confirmado por.
 - **Aviso de time**: evento, inscrito destinatário (com WhatsApp), tipo (confirmação | lembrete 1h antes), status de envio, enviado em.
@@ -259,12 +259,7 @@ Referência visual: template do designer (`recreativa-design-system/site/prototi
 ## Pontos ainda em aberto
 _(página inicial P1–P12 respondida em 17/09/2026: 1 sim, 2 todas as seções, 3 completa, 4 recomendado, 5 por evento, 6 sempre)_
 
-Abertos em 30/11/2026, sobre T18 (categorias por time):
-1. ~~Qual regra cede quando a criança só cabe no time de crianças e o responsável é jovem?~~ **Respondida em 30/11/2026: a categoria do time vence** (ver [D1] em T18).
-2. Com um único time de crianças, **irmãos de ≤ 8 anos ficarão sempre juntos** (T4 impossível). Confirma que para crianças isso passa a ser apenas um aviso?
-3. A validação preventiva na inscrição (busca de responsável que exclui jovens já vinculados a um irmão) **continua valendo** como está, ou precisa acompanhar a nova regra?
-4. Um time pode ficar **sem nenhuma categoria marcada** (fora da montagem, só decorativo), ou o campo é obrigatório com ao menos uma?
-5. Se existirem inscritos de uma categoria e **nenhum time** que a aceite, a montagem deve **bloquear** com erro ou montar o resto e avisar?
+_Respondidas em 30/11/2026: ver as decisões D1 a D5 em T18. Nada em aberto._
 
 ---
 

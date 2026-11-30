@@ -8,8 +8,9 @@ import { exigirLogin } from "@/lib/auth/perfil";
 import { pode } from "@/lib/auth/permissoes";
 import { obterEvento } from "@/lib/eventos/consultas";
 import { statusInscricoes } from "@/lib/eventos/status";
-import { carregarMontagem, listarTimes } from "@/lib/times/consultas";
-import { equilibrioDoTime } from "@/lib/times/equilibrio";
+import { carregarMontagem, categoriasDoBanco, listarTimes } from "@/lib/times/consultas";
+import { contarPorCategoria, equilibrioPorTime } from "@/lib/times/equilibrio";
+import { rotuloCategoria } from "@/lib/times/tipos";
 import { reordenarTimes } from "./actions";
 import { IconeTime } from "@/components/times/IconeTime";
 import { QuadroTimes } from "./QuadroTimes";
@@ -29,8 +30,11 @@ export default async function PaginaTimes({ params }: Props) {
   const [times, montagem] = await Promise.all([listarTimes(id), carregarMontagem(id, evento.montagem_semente)]);
   const podeGerir = pode(usuario.perfil, "gerir_times");
   const status = statusInscricoes(evento, evento.total_inscritos);
-  const contagens = times.map((t) => t.membros);
-  const elegiveis = montagem.entrada.pessoas.length;
+  const equilibrio = equilibrioPorTime(
+    times.map((t) => ({ id: t.id, categorias: categoriasDoBanco(t.categorias) })),
+    Object.fromEntries(times.map((t) => [t.id, t.membros])),
+    contarPorCategoria(montagem.entrada.pessoas),
+  );
 
   return (
     <>
@@ -59,7 +63,7 @@ export default async function PaginaTimes({ params }: Props) {
                 podeReordenar={podeGerir}
                 aoReordenar={reordenarTimes.bind(null, id)}
                 itens={times.map((t) => {
-                  const eq = equilibrioDoTime(t.membros, contagens, elegiveis);
+                  const eq = equilibrio[t.id];
                   return {
                     id: t.id,
                     rotulo: t.nome,
@@ -69,6 +73,7 @@ export default async function PaginaTimes({ params }: Props) {
                           <div className={styles.acoes}>
                             <IconeTime imagemPath={t.imagem_path} cor={t.cor_padrao} icone={t.icone_padrao} />
                             <strong>{t.nome}</strong>
+                            <span className="rc-badge">{categoriasDoBanco(t.categorias).map(rotuloCategoria).join(" e ")}</span>
                             {podeGerir && (
                               <Link href={`/painel/eventos/${id}/times/${t.id}`} className="rc-btn rc-btn--sm">
                                 <Pencil className="rc-icon" aria-hidden="true" /> Editar
@@ -88,7 +93,7 @@ export default async function PaginaTimes({ params }: Props) {
         <section className={styles.secao}>
           <h2>Montagem</h2>
           <p className="rc-hint">
-            Só crianças e jovens entram nos times. Irmãos ficam separados; criança e responsável ficam juntos. {montagem.entrada.pessoas.length} pessoas elegíveis.
+            Só crianças e jovens entram nos times, e cada um vai para um time formado pela sua categoria. Irmãos ficam separados quando há time livre. {montagem.entrada.pessoas.length} pessoas elegíveis.
           </p>
           {podeGerir ? (
             <QuadroTimes eventoId={id} dados={montagem} times={times} status={evento.montagem_status} inscricoesEncerradas={!status.aberto} sementeInicial={evento.montagem_semente} />

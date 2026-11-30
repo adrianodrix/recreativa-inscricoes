@@ -3,23 +3,29 @@ import Link from "next/link";
 import { Ocupacao } from "@/components/painel/Ocupacao";
 import { TituloCartao } from "@/components/painel/TituloCartao";
 import { pode, type Perfil } from "@/lib/auth/permissoes";
-import type { TimeComContagem } from "@/lib/times/consultas";
-import { equilibrioDoTime } from "@/lib/times/equilibrio";
+import { categoriasDoBanco, type TimeComContagem } from "@/lib/times/consultas";
+import { equilibrioPorTime } from "@/lib/times/equilibrio";
+import type { CategoriaTime } from "@/lib/times/tipos";
 import styles from "../../painel.module.css";
 
 interface Props {
   eventoId: string;
   perfil: Perfil;
   times: TimeComContagem[];
-  /* Crianças e jovens inscritos: só eles entram nos times (T13). */
-  elegiveis: number;
+  /* Crianças e jovens inscritos: só eles entram nos times (T13), por categoria (T18). */
+  porCategoria: Record<CategoriaTime, number>;
   montagem: "rascunho" | "confirmado";
 }
 
 /* Membros de cada time contra a cota (elegíveis divididos igualmente) e o equilíbrio entre eles. */
-export function CartaoTimes({ eventoId, perfil, times, elegiveis, montagem }: Props) {
-  const contagens = times.map((t) => t.membros);
-  const montados = contagens.some((n) => n > 0);
+export function CartaoTimes({ eventoId, perfil, times, porCategoria, montagem }: Props) {
+  const montados = times.some((t) => t.membros > 0);
+  const elegiveis = porCategoria.crianca + porCategoria.jovem;
+  const equilibrio = equilibrioPorTime(
+    times.map((t) => ({ id: t.id, categorias: categoriasDoBanco(t.categorias) })),
+    Object.fromEntries(times.map((t) => [t.id, t.membros])),
+    porCategoria,
+  );
   return (
     <article className={`rc-card ${styles.cartao}`}>
       <header className="rc-card__header">
@@ -42,7 +48,7 @@ export function CartaoTimes({ eventoId, perfil, times, elegiveis, montagem }: Pr
       ) : (
         <div className={styles.mosaico}>
           {times.map((t) => {
-            const eq = equilibrioDoTime(t.membros, contagens, elegiveis);
+            const eq = equilibrio[t.id];
             return <Ocupacao key={t.id} total={t.membros} limite={eq.cota} rotulo={t.nome} nivel={eq.nivel} legenda={eq.legenda} />;
           })}
         </div>
