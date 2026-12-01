@@ -203,7 +203,7 @@ Cada brincadeira pertence a um evento e tem os campos:
 - **Time**: evento, nome, **categorias que o formam** (`categoria_time[]`, ao menos uma; default as duas), imagem (upload; nulo = usa cor/ícone padrão), cor/ícone padrão, ordem. Quantidade de inscritos é calculada.
 - **Membro do time**: time, inscrito (somente crianças e jovens). Único (evento, inscrito).
 - **Montagem**: evento, status (rascunho | confirmado), confirmado em, confirmado por.
-- **Aviso de time**: evento, inscrito destinatário (com WhatsApp), tipo (confirmação | lembrete 1h antes), status de envio, enviado em.
+- **Aviso de time**: evento, inscrito destinatário (com WhatsApp), tipo (confirmação | alteração | lembrete 1h antes), status de envio, enviado em. Quem já recebeu um aviso de times do evento ouve o texto de **alteração**; quem nunca recebeu ouve o de confirmação.
 
 ### Página inicial e divulgação (levantamento fechado em 17/09/2026)
 Referência visual: template do designer (`recreativa-design-system/site/prototipo`) e `branding/diretrizes/`. A especificação funcional do designer **não** será implementada; só a ideia da página inicial.
