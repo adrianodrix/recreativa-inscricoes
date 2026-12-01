@@ -5,7 +5,6 @@ import type {
   EventoPublico,
   InscricaoDraft,
   Parceiro,
-  Participacao,
   PessoaKey,
   PessoaResolvida,
 } from "./tipos";
@@ -94,16 +93,14 @@ export function duplaDoFilho(d: InscricaoDraft, brincadeiraId: string, filho: Pe
   return p && "filho" in p ? p.parceiro : undefined;
 }
 
-/* Quem já é parceiro de outro filho nesta brincadeira (um parceiro por dupla, B6/T14). */
-function parceirosOcupados(d: InscricaoDraft, brincadeiraId: string, exceto: PessoaKey): Parceiro[] {
-  return d.participacoes
-    .filter((p): p is Extract<Participacao, { filho: PessoaKey }> => "filho" in p && p.brincadeiraId === brincadeiraId && p.filho !== exceto)
-    .map((p) => p.parceiro);
-}
-
-export function paiMaeDisponivel(d: InscricaoDraft, brincadeiraId: string, filho: PessoaKey, pessoa: "principal" | "conjuge"): boolean {
-  if (pessoa === "conjuge" && !conjugeCadastrado(d)) return false;
-  return !parceirosOcupados(d, brincadeiraId, filho).some((p) => p.tipo === "pai_mae" && p.pessoa === pessoa);
+/*
+ * Quantas duplas o pai e a mãe formam nesta brincadeira. Eles podem repetir
+ * (3 filhos e 2 adultos); o responsável jovem continua em uma dupla só.
+ */
+export function duplasDoAdulto(d: InscricaoDraft, brincadeiraId: string, pessoa: "principal" | "conjuge"): number {
+  return d.participacoes.filter(
+    (p) => "filho" in p && p.brincadeiraId === brincadeiraId && p.parceiro.tipo === "pai_mae" && p.parceiro.pessoa === pessoa,
+  ).length;
 }
 
 export function papelDe(d: InscricaoDraft, pessoa: "principal" | "conjuge"): "pai" | "mae" {

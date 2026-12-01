@@ -6,7 +6,7 @@ import { GameCard } from "@/components/inscricao/GameCard";
 import { PersonSearch, type PessoaEncontrada } from "@/components/inscricao/PersonSearch";
 import { useInscricao } from "../estado/InscricaoProvider";
 import type { Etapa } from "../modelo/etapas";
-import { duplaDoFilho, paiMaeDisponivel, papelDe, pessoasDoDraft } from "../modelo/regras";
+import { conjugeCadastrado, duplaDoFilho, duplasDoAdulto, papelDe, pessoasDoDraft } from "../modelo/regras";
 import type { InscricaoDraft, Parceiro, PessoaKey } from "../modelo/tipos";
 import { StepShell } from "../ui/StepShell";
 import { primeiroNome } from "./BrincadeiraStep";
@@ -54,7 +54,7 @@ export function PaisFilhosStep({ etapa }: { etapa: Etapa }) {
   }
 
   return (
-    <StepShell titulo={`${b.nome}: quem forma dupla?`} descricao="Cada adulto ou responsável acompanha um filho por vez. Quem não for participar, deixe em branco." erro={erro} onAvancar={avancar}>
+    <StepShell titulo={`${b.nome}: quem forma dupla?`} descricao="Pai e mãe podem acompanhar mais de um filho; cada jovem responsável, só um. Quem não for participar, deixe em branco." erro={erro} onAvancar={avancar}>
       <GameCard brincadeira={b} />
       {filhos.map((filho, i) => {
         const atual = duplaDoFilho(draft, b.id, filho.key);
@@ -67,8 +67,8 @@ export function PaisFilhosStep({ etapa }: { etapa: Etapa }) {
             <div className="rc-select">
               <select id={`dupla-${filho.key}`} className="rc-input" value={escolha} onChange={(e) => escolher(filho.key, e.target.value as Escolha)}>
                 <option value="">Não vai participar</option>
-                {paiMaeDisponivel(draft, b.id, filho.key, "principal") && <option value="principal">Eu ({papelDe(draft, "principal") === "pai" ? "pai" : "mãe"})</option>}
-                {conjuge && paiMaeDisponivel(draft, b.id, filho.key, "conjuge") && <option value="conjuge">{primeiroNome(conjuge)} ({papelDe(draft, "conjuge") === "pai" ? "pai" : "mãe"})</option>}
+                <option value="principal">Eu ({papelDe(draft, "principal") === "pai" ? "pai" : "mãe"})</option>
+                {conjuge && conjugeCadastrado(draft) && <option value="conjuge">{primeiroNome(conjuge)} ({papelDe(draft, "conjuge") === "pai" ? "pai" : "mãe"})</option>}
                 <option value="responsavel">Outro responsável (jovem já inscrito)</option>
               </select>
             </div>
@@ -85,6 +85,16 @@ export function PaisFilhosStep({ etapa }: { etapa: Etapa }) {
               <PersonSearch buscar={(termo) => buscarResponsaveis(evento.id, b.id, termo)} aoEscolher={(p) => escolherResponsavel(filho.key, p)} />
             )}
           </div>
+        );
+      })}
+      {(["principal", "conjuge"] as const).map((pessoa) => {
+        const total = duplasDoAdulto(draft, b.id, pessoa);
+        if (total < 2) return null;
+        const quem = pessoa === "principal" ? "Você vai" : `${primeiroNome(conjuge ?? "")} vai`;
+        return (
+          <p key={pessoa} className="rc-hint">
+            {quem} participar {total} vezes nesta brincadeira, uma com cada filho.
+          </p>
         );
       })}
     </StepShell>

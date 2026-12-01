@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { montarEtapas } from "./etapas";
 import { eventoFixture, familia, paiSolteiro, solteiro35 } from "./fixtures";
-import { paiMaeDisponivel, pessoasDoDraft } from "./regras";
+import { duplaDoFilho, duplasDoAdulto, pessoasDoDraft } from "./regras";
+import type { PessoaKey } from "./tipos";
 import { montarPayload } from "./payload";
 import { etapaDoErro } from "./erros";
 import { normalizarWhatsapp } from "./validacoes";
@@ -58,12 +59,25 @@ describe("montarEtapas", () => {
 
 describe("regras de dupla", () => {
   const pf = "d0000000-0000-0000-0000-00000000000d";
+  const dupla = (filho: PessoaKey, pessoa: "principal" | "conjuge") => ({
+    brincadeiraId: pf,
+    filho,
+    parceiro: { tipo: "pai_mae" as const, pessoa, papel: pessoa === "principal" ? ("pai" as const) : ("mae" as const) },
+  });
 
-  it("pai só acompanha um filho por brincadeira", () => {
-    const d = { ...familia, participacoes: [{ brincadeiraId: pf, filho: "filho:0" as const, parceiro: { tipo: "pai_mae" as const, pessoa: "principal" as const, papel: "pai" as const } }] };
-    expect(paiMaeDisponivel(d, pf, "filho:1", "principal")).toBe(false);
-    expect(paiMaeDisponivel(d, pf, "filho:1", "conjuge")).toBe(true);
-    expect(paiMaeDisponivel(d, pf, "filho:0", "principal")).toBe(true);
+  it("3 filhos e 2 adultos: o pai forma duas duplas e a mãe uma", () => {
+    const d = { ...familia, participacoes: [dupla("filho:0", "principal"), dupla("filho:1", "principal"), dupla("filho:2", "conjuge")] };
+    expect(duplasDoAdulto(d, pf, "principal")).toBe(2);
+    expect(duplasDoAdulto(d, pf, "conjuge")).toBe(1);
+    expect(duplaDoFilho(d, pf, "filho:1")).toEqual({ tipo: "pai_mae", pessoa: "principal", papel: "pai" });
+    expect(montarPayload(d, evento).participacoes.filter((x) => x.tipo === "dupla")).toHaveLength(3);
+  });
+
+  it("cada filho entra em uma dupla só, mesmo trocando o parceiro", () => {
+    const d = { ...familia, participacoes: [dupla("filho:0", "principal")] };
+    expect(duplasDoAdulto(d, pf, "principal")).toBe(1);
+    expect(duplasDoAdulto(d, pf, "conjuge")).toBe(0);
+    expect(duplaDoFilho(d, pf, "filho:1")).toBeUndefined();
   });
 });
 
