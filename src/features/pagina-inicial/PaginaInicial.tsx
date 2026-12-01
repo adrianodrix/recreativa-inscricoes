@@ -1,5 +1,6 @@
 import { faseDaPagina } from "@/lib/pagina-inicial/fase";
 import { Destaque } from "./secoes/Destaque";
+import { ComoChegar } from "./secoes/ComoChegar";
 import { Brincadeiras, Duvidas, Fotos, Texto, Times } from "./secoes/Listas";
 import { Numeros } from "./secoes/Numeros";
 import { Programacao } from "./secoes/Programacao";
@@ -24,6 +25,7 @@ export function PaginaInicial({ dados }: { dados: DadosPaginaInicial }) {
     brincadeiras.length > 0 && { id: "brincadeiras", rotulo: "Brincadeiras" },
     times.length > 1 && { id: "times", rotulo: "Equipes" },
     perguntas.length > 0 && { id: "duvidas", rotulo: "Dúvidas" },
+    { id: "local", rotulo: "Local" },
     evento.link_fotos && { id: "fotos", rotulo: "Fotos" },
   ].filter((a): a is Ancora => Boolean(a));
 
@@ -42,6 +44,7 @@ export function PaginaInicial({ dados }: { dados: DadosPaginaInicial }) {
         <Brincadeiras itens={brincadeiras} />
         <Times itens={times} />
         <Duvidas itens={perguntas} />
+        <ComoChegar endereco={evento.endereco} linkMaps={evento.link_maps} />
         <Fotos link={evento.link_fotos} />
       </main>
       <Rodape evento={evento} contatos={contatos} ancoras={ancoras} />

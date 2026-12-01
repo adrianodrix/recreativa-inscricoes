@@ -1,0 +1,72 @@
+/* Seção "Como chegar" da página inicial: mapa embutido + endereço e atalhos. */
+
+.cartao {
+  display: grid;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.mapa {
+  display: block;
+  width: 100%;
+  height: 16rem;
+  border: 0;
+  background: var(--color-border);
+}
+
+.info {
+  display: grid;
+  gap: var(--spacing-5);
+  padding: var(--spacing-6);
+}
+
+.endereco {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.endereco svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.botoes {
+  display: grid;
+  gap: var(--spacing-3);
+}
+
+.botao {
+  border-radius: var(--radius-full);
+}
+
+@media (min-width: 34rem) {
+  .botoes {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
+@media (min-width: 52rem) {
+  .cartao {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .mapa {
+    height: 100%;
+    min-height: 20rem;
+  }
+
+  .info {
+    align-content: center;
+  }
+
+  .botoes {
+    grid-template-columns: 1fr;
+  }
+}
