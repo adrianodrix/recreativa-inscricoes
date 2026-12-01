@@ -30,7 +30,7 @@ export function Destaque({ evento, times, fase }: Props) {
           </li>
           <li>
             <MapPin className="rc-icon" aria-hidden="true" />
-            <a href={evento.link_maps} target="_blank" rel="noreferrer" className={styles.linkClaro}>
+            <a href="#local" className={styles.linkClaro}>
               {evento.endereco}
             </a>
           </li>
