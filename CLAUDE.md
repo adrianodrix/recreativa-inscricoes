@@ -20,7 +20,7 @@ Webapp de inscrições da Recreativa (evento anual de famílias, jovens e crian�
 ## Git
 - Um só branch: `main`. Commit e push ao concluir cada etapa. Repositório público: nada sensível no git.
 - Sem pull request: o fluxo é push direto na `main`, então o `/ship` não se aplica aqui.
-- Commits em pt-BR, no imperativo, terminando com `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
+- Commits em pt-BR, no imperativo, terminando com `Co-Authored-By: Claude <modelo da sessão> <noreply@anthropic.com>` — o nome é o do modelo que escreveu o commit (hoje, `Claude Opus 5`), não um nome fixo.
 
 ## Especificação
 - Requisitos e plano técnico completos: `docs/plano.md`.
