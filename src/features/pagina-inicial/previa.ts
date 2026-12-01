@@ -59,6 +59,7 @@ export async function carregarPrevia(eventoId: string): Promise<DadosPaginaInici
       motivo_fechado: status.motivo,
       recomendacoes: evento.recomendacoes,
       regras_gerais: evento.regras_gerais,
+      dicas_chegada: evento.dicas_chegada,
     },
     programacao: itensProgramacao,
     perguntas: perguntas.map((q) => ({ id: q.id, pergunta: q.pergunta, resposta: q.resposta })),

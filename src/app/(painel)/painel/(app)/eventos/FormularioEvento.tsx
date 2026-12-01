@@ -49,6 +49,7 @@ export function FormularioEvento({ evento }: Props) {
           <CampoTexto id="endereco" name="endereco" rotulo="Endereço" defaultValue={evento?.endereco} erro={e.endereco} required />
           <CampoTexto id="link_maps" name="link_maps" type="url" rotulo="Link do Google Maps" inputMode="url" defaultValue={evento?.link_maps} erro={e.link_maps} required />
         </div>
+        <EditorRico id="dicas_chegada" name="dicas_chegada" rotulo="Dicas de chegada" ajuda="Ex.: onde estacionar, por qual portão entrar, ponto de referência. Aparece em “Como chegar” na página inicial." valorInicial={evento?.dicas_chegada} erro={e.dicas_chegada} opcional />
       </section>
 
       <section className={styles.secao}>

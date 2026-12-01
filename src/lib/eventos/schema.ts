@@ -78,6 +78,7 @@ export const schemaEvento = z
       .transform((v) => (v ?? "").trim() || null)
       .refine((v) => v === null || /^https:\/\//.test(v), "O link das fotos precisa começar com https://"),
     regras_gerais: textoRicoOpcional,
+    dicas_chegada: textoRicoOpcional,
   })
   .refine((d) => d.hora_fim > d.hora_inicio, { path: ["hora_fim"], message: "O fim deve ser depois do início" })
   .refine((d) => d.inscricoes_fim > d.inscricoes_inicio, {

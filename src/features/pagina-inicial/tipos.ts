@@ -17,6 +17,7 @@ export interface EventoDestaque {
   hora_fim: string;
   endereco: string;
   link_maps: string;
+  dicas_chegada: TextoRico | null;
   link_fotos: string | null;
   capa_path: string | null;
   valor_inscricao: number;

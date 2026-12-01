@@ -1,18 +1,21 @@
 import { Map as IconeMapa, MapPin, Navigation } from "lucide-react";
 import { buscaDoLocal, urlMapaEmbutido, urlWaze } from "@/lib/pagina-inicial/mapas";
+import { RichText } from "@/lib/texto-rico/RichText";
+import type { TextoRico } from "@/lib/texto-rico/schema";
 import { Secao } from "./Secao";
 import styles from "./como-chegar.module.css";
 
 interface Props {
   endereco: string;
   linkMaps: string;
+  dicas: TextoRico | null;
 }
 
 /*
- * Onde é o evento: endereço em destaque, mapa embutido e atalhos para
- * Google Maps e Waze. O mapa só carrega quando a seção chega perto da tela.
+ * Onde é o evento: endereço em destaque, dicas de chegada (opcionais), mapa
+ * embutido e atalhos para Google Maps e Waze. O mapa só carrega quando a seção chega perto da tela.
  */
-export function ComoChegar({ endereco, linkMaps }: Props) {
+export function ComoChegar({ endereco, linkMaps, dicas }: Props) {
   const busca = buscaDoLocal(endereco, linkMaps);
   return (
     <Secao id="local" titulo="Como chegar">
@@ -30,6 +33,11 @@ export function ComoChegar({ endereco, linkMaps }: Props) {
             <MapPin className="rc-icon rc-icon--lg" aria-hidden="true" />
             <span>{endereco}</span>
           </p>
+          {dicas && (
+            <div className={styles.dicas}>
+              <RichText doc={dicas} />
+            </div>
+          )}
           <div className={styles.botoes}>
             <a href={linkMaps} target="_blank" rel="noreferrer" className={`rc-btn rc-btn--primary ${styles.botao}`}>
               <IconeMapa className="rc-icon" aria-hidden="true" />

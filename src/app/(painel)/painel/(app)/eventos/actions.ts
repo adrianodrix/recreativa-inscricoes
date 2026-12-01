@@ -38,6 +38,7 @@ function linhaEvento(d: DadosEvento) {
     descricao: d.descricao,
     link_fotos: d.link_fotos,
     regras_gerais: d.regras_gerais as Json,
+    dicas_chegada: d.dicas_chegada as Json,
   };
 }
 

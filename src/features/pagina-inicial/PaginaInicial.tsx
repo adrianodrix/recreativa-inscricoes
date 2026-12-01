@@ -44,7 +44,7 @@ export function PaginaInicial({ dados }: { dados: DadosPaginaInicial }) {
         <Brincadeiras itens={brincadeiras} />
         <Times itens={times} />
         <Duvidas itens={perguntas} />
-        <ComoChegar endereco={evento.endereco} linkMaps={evento.link_maps} />
+        <ComoChegar endereco={evento.endereco} linkMaps={evento.link_maps} dicas={evento.dicas_chegada} />
         <Fotos link={evento.link_fotos} />
       </main>
       <Rodape evento={evento} contatos={contatos} ancoras={ancoras} />

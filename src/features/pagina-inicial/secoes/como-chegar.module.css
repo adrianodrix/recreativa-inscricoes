@@ -37,6 +37,18 @@
   color: var(--color-primary);
 }
 
+.dicas {
+  color: var(--color-text-muted);
+}
+
+.dicas > :first-child {
+  margin-top: 0;
+}
+
+.dicas > :last-child {
+  margin-bottom: 0;
+}
+
 .botoes {
   display: grid;
   gap: var(--spacing-3);

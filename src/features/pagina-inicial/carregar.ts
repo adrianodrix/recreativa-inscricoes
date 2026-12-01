@@ -68,6 +68,7 @@ export function montar(e: Bruto): DadosPaginaInicial {
       motivo_fechado: (e.motivo_fechado as MotivoFechado | null) ?? null,
       recomendacoes: (e.recomendacoes as TextoRico | null) ?? null,
       regras_gerais: (e.regras_gerais as TextoRico | null) ?? null,
+      dicas_chegada: (e.dicas_chegada as TextoRico | null) ?? null,
     },
     programacao,
     perguntas: lista(e.perguntas).map(

@@ -7,11 +7,12 @@ import { contarInscritosDoEvento } from "@/lib/inscritos/consultas";
 
 export type EventoLinha = Database["public"]["Tables"]["eventos"]["Row"];
 
-export interface EventoCompleto extends Omit<EventoLinha, "boas_vindas" | "agradecimento" | "recomendacoes" | "regras_gerais"> {
+export interface EventoCompleto extends Omit<EventoLinha, "boas_vindas" | "agradecimento" | "recomendacoes" | "regras_gerais" | "dicas_chegada"> {
   boas_vindas: TextoRico | null;
   agradecimento: TextoRico;
   recomendacoes: TextoRico | null;
   regras_gerais: TextoRico | null;
+  dicas_chegada: TextoRico | null;
   limites: Record<TipoComida, number>;
   total_inscritos: number;
 }
@@ -38,6 +39,7 @@ export async function obterEvento(id: string): Promise<EventoCompleto | null> {
     agradecimento: evento.agradecimento as TextoRico,
     recomendacoes: evento.recomendacoes as TextoRico | null,
     regras_gerais: evento.regras_gerais as TextoRico | null,
+    dicas_chegada: evento.dicas_chegada as TextoRico | null,
     limites: mapa,
     total_inscritos: await contarInscritos(id),
   };
