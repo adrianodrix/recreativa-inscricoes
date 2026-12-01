@@ -219,7 +219,7 @@ Referência visual: template do designer (`recreativa-design-system/site/prototi
 - [P10] **"Antes de vir"** reaproveita as recomendações (V5). **Regras gerais** é um campo novo de texto rico.
 - [P11] **Contatos e dúvidas são por evento**; ao criar um evento, são copiados do evento mais recente para o administrador só ajustar.
 - [P12] **Boas-vindas do `/[slug]` sempre aparecem**, com capa, data, horário e local, mesmo sem texto de boas-vindas.
-- [P13] **Programação completa já aberta (pedido em 30/11/2026, para fazer depois).** Na seção "O dia, resumido" da página inicial, o bloco "Ver a programação completa" deve vir **expandido por padrão**, sem exigir clique. Hoje é um `<details>` fechado em `src/features/pagina-inicial/secoes/Programacao.tsx`; basta nascer aberto, mantendo a possibilidade de recolher.
+- [P13] **Programação completa já aberta**: na seção "O dia, resumido", o bloco da programação completa nasce **expandido**, sem exigir clique, e segue podendo ser recolhido.
 
 **Premissas**
 - Nenhuma página nova (Dúvidas, Sugestões, Fotos): tudo fica na própria `/`, em seções com âncoras.

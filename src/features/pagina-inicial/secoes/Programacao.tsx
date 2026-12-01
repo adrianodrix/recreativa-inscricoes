@@ -19,8 +19,8 @@ export function Programacao({ itens }: { itens: ItemProgramacao[] }) {
       </ul>
 
       {itens.length > resumo.length && (
-        <details className={styles.detalhe}>
-          <summary>Ver a programação completa</summary>
+        <details open className={styles.detalhe}>
+          <summary>Programação completa</summary>
           <ul className={styles.listaHorarios}>
             {itens.map((i) => (
               <li key={i.id}>
