@@ -14,7 +14,8 @@ Webapp de inscrições da Recreativa (evento anual de famílias, jovens e crian�
 
 ## Comandos
 - `pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm e2e`
-- `pnpm db:start` · `pnpm db:reset` · `pnpm db:types`
+- `pnpm db:start` · `pnpm db:reset` · `pnpm db:types` · `pnpm db:push` (produção)
+- CLI do Supabase na v3: todo comando mira o banco **local** por padrão. Nunca rodar `supabase db push` cru — é o `pnpm db:push`, que passa `--remote`.
 
 ## Git
 - Um só branch: `main`. Commit e push ao concluir cada etapa. Repositório público: nada sensível no git.

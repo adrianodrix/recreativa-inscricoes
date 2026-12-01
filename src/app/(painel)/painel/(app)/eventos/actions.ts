@@ -31,7 +31,7 @@ function linhaEvento(d: DadosEvento) {
     valor_inscricao: d.valor_inscricao,
     capa_path: d.capa_path,
     boas_vindas: d.boas_vindas as Json,
-    agradecimento: d.agradecimento as Json,
+    agradecimento: d.agradecimento as NonNullable<Json>, // coluna not null
     recomendacoes: d.recomendacoes as Json,
     edicao: d.edicao,
     subtitulo: d.subtitulo,

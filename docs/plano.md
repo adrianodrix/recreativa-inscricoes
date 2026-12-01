@@ -279,7 +279,7 @@ _Respondidas em 30/11/2026: ver as decisões D1 a D5 em T18. Nada em aberto._
 | WhatsApp | **Evolution API v2**: `POST {URL}/message/sendText/{instancia}`, header `apikey`, body `{ number: "55DDDN…", text }` | Instância própria do organizador. |
 | Agendamento | **pg_cron + pg_net** (Supabase) chamando `POST /api/tarefas/outbox` a cada minuto com segredo do Vault | Vercel Cron no Hobby roda no máximo 1x/dia sem precisão de minuto: não atende ao lembrete de 1 hora antes. |
 | Testes | **Vitest 5** (unitários puros + integração contra Supabase local), **Playwright** (fluxo mobile ponta a ponta) | |
-| Dev local | Supabase CLI (`brew install supabase/tap/supabase`) + Docker já instalado | Migrations versionadas em `supabase/migrations`, tipos gerados com `supabase gen types`. |
+| Dev local | Supabase CLI v3 (devDependency via pnpm) + Docker já instalado | Migrations versionadas em `supabase/migrations`, tipos gerados com `pnpm db:types`. Na v3 os comandos miram o local por padrão; o remoto exige `--remote`. |
 
 ## Rotas
 - Público: `/[slug]` (formulário) e `/[slug]/obrigado`. Slugs reservados: `painel`, `api`, `obrigado`.
@@ -381,12 +381,12 @@ Outbox → worker `POST /api/tarefas/outbox` (responde 202 e processa em `after(
 - **Um só branch, `main`.** Ao concluir cada fase (F0…F6), e em marcos intermediários coerentes, commit direto na `main` e `git push` imediato. Sem git flow, sem PR; o skill `release` não se aplica. Mensagens curtas em pt-BR no imperativo (ex.: `F2: formulário de inscrição com etapas E1–E7`), terminando com `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
 - **Nada sensível no repositório** (é público): `.gitignore` com `.env*` (exceto `.env.example`), `node_modules`, `.next`, `.vercel`, `supabase/.temp`, `test-results`, `playwright-report`. Segredos só na Vercel, no Supabase (Vault) e nos `.env.local` de cada máquina. Migrations não contêm senhas (ver admin inicial). O kit `branding/` é público por natureza (logo do evento).
 - **CI**: GitHub Actions (`.github/workflows/ci.yml`) roda `pnpm typecheck`, `pnpm lint` e `pnpm test` em todo push na `main`; e2e Playwright só manual ou agendado, por depender do Supabase local.
-- **Deploy**: Vercel conectada ao repositório GitHub; todo push na `main` gera deploy de produção. Migrations aplicadas com `supabase db push` a partir da máquina local antes do push que depende delas.
+- **Deploy**: Vercel conectada ao repositório GitHub; todo push na `main` gera deploy de produção. Migrations aplicadas com `pnpm db:push` (= `supabase db push --remote`) a partir da máquina local antes do push que depende delas.
 - Licença do repositório: a definir pelo usuário (sugestão: MIT, ou sem licença se preferir manter os direitos reservados mesmo público).
 
 ## Ambientes
 - `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `APP_URL`, `CRON_SECRET`, `EVOLUTION_API_URL`, `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCE`, `WHATSAPP_ENVIO_ATIVO`. Validados em `src/lib/env.ts`. Nunca sobrescrever `.env` existente sem perguntar.
-- dev: `supabase start` + `supabase db reset`; test: `.env.test` contra o mesmo Supabase local, reset antes da suíte; prod: projeto Supabase cloud + Vercel (Vault com `worker_url` e `cron_secret`, `supabase db push`).
+- dev: `supabase start` + `supabase db reset`; test: `.env.test` contra o mesmo Supabase local, reset antes da suíte; prod: projeto Supabase cloud + Vercel (Vault com `worker_url` e `cron_secret`, `pnpm db:push`).
 
 ## Página inicial (F7)
 Requisitos P1–P12. Visual: template do designer sobre o kit `branding/` (degradê com grão, Baloo 2, Caveat no subtítulo).

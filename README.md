@@ -59,7 +59,7 @@ Novos organizadores são cadastrados em **Usuários** e fazem o mesmo fluxo para
 
 ## Produção (Supabase + Vercel)
 
-1. **Supabase**: crie o projeto, então `pnpm supabase link --project-ref <ref>` e `pnpm supabase db push` para aplicar as migrations. No painel do Supabase:
+1. **Supabase**: crie o projeto, então `pnpm supabase link --project-ref <ref>` e `pnpm db:push` para aplicar as migrations. Na CLI v3 um `supabase db push` sem alvo aplica no **banco local**: o alvo remoto é explícito (`--remote`), e é o que o script `db:push` faz. No painel do Supabase:
    - Authentication → Providers → Email: deixe *Enable sign ups* **desligado** (só login).
    - Authentication → Email Templates → *Reset Password*: use o conteúdo de `supabase/templates/recuperacao.html` (link com `token_hash`).
    - Authentication → URL Configuration: Site URL = URL do app; adicione `https://<app>/painel/auth/confirmar` aos Redirect URLs.

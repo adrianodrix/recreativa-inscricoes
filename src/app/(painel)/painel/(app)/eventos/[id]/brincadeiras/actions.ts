@@ -22,7 +22,7 @@ export async function salvarBrincadeira(eventoId: string, id: string | null, _: 
   const dados = schemaBrincadeira.safeParse(Object.fromEntries(form));
   if (!dados.success) return { erros: errosPorCampo(dados.error), erro: "Confira os campos destacados." };
 
-  const linha = { ...dados.data, evento_id: eventoId, regras: dados.data.regras as Json };
+  const linha = { ...dados.data, evento_id: eventoId, regras: dados.data.regras as NonNullable<Json> };
   const supabase = await criarClienteServidor();
   let brincadeiraId = id;
   if (id) {

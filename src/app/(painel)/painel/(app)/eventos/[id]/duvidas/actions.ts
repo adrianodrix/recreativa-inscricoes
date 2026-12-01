@@ -27,7 +27,7 @@ export async function salvarPergunta(
   if (!dados.success) return { erros: errosPorCampo(dados.error), erro: "Confira os campos destacados." };
 
   const supabase = await criarClienteServidor();
-  const linha = { evento_id: eventoId, pergunta: dados.data.pergunta, resposta: dados.data.resposta as Json };
+  const linha = { evento_id: eventoId, pergunta: dados.data.pergunta, resposta: dados.data.resposta as NonNullable<Json> };
   const { error } = id
     ? await supabase.from("perguntas_frequentes").update(linha).eq("id", id).eq("evento_id", eventoId)
     : await supabase
