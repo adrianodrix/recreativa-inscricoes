@@ -24,7 +24,9 @@ export function Rodape({ evento, contatos, ancoras }: Props) {
             <br />
             {formatarDataExtenso(evento.data_evento)}
             <br />
-            {evento.endereco}
+            <a href="#local" className={styles.rodapeEndereco}>
+              {evento.endereco}
+            </a>
           </p>
           <span className={styles.assinatura}>feito com carinho pela comunidade</span>
         </div>

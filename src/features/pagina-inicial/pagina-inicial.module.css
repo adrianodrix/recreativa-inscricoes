@@ -452,6 +452,11 @@
   line-height: var(--leading-relaxed);
 }
 
+.rodapeEndereco {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
 .assinatura {
   display: block;
   margin-top: var(--spacing-3);
