@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { montarEtapas } from "./etapas";
-import { eventoFixture, familia, solteiro35 } from "./fixtures";
+import { eventoFixture, familia, paiSolteiro, solteiro35 } from "./fixtures";
 import { paiMaeDisponivel, pessoasDoDraft } from "./regras";
 import { montarPayload } from "./payload";
 import { etapaDoErro } from "./erros";
@@ -14,8 +14,16 @@ describe("montarEtapas", () => {
     expect(ids(solteiro35)[0]).toBe("boas_vindas");
   });
 
-  it("solteiro de 35 anos: pergunta casado, não tem brincadeiras nem WhatsApp", () => {
-    expect(ids(solteiro35)).toEqual(["boas_vindas", "nome", "apelido", "nascimento", "casado", "comida:principal", "resumo"]);
+  it("solteiro de 35 anos: pergunta casado e filhos, não tem brincadeiras nem WhatsApp", () => {
+    expect(ids(solteiro35)).toEqual(["boas_vindas", "nome", "apelido", "nascimento", "casado", "filhos_tem", "comida:principal", "resumo"]);
+  });
+
+  it("pai sozinho cadastra o filho e chega na dupla de pais e filhos", () => {
+    const lista = ids(paiSolteiro);
+    expect(lista).not.toContain("conjuge_opcao");
+    expect(lista.filter((i) => i.startsWith("filho_dados:"))).toEqual(["filho_dados:0"]);
+    expect(lista).toContain("papel");
+    expect(lista).toContain("pais_filhos:d0000000-0000-0000-0000-00000000000d");
   });
 
   it("antes de responder o nascimento só mostra as etapas iniciais", () => {

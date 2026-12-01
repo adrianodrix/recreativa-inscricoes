@@ -57,6 +57,10 @@ export function montarEtapas(d: InscricaoDraft, evento: EventoPublico): Etapa[] 
   if (idade !== null && idade > 18 && d.principal.casado) {
     add({ id: "conjuge_opcao", tipo: "conjuge_opcao" });
     if (d.conjugeOpcao === "sim") add({ id: "conjuge_dados", tipo: "conjuge_dados", pessoa: "conjuge" });
+  }
+
+  /* Filhos independem do casamento: pai ou mãe sozinho também cadastra e forma dupla. */
+  if (idade !== null && idade > 18) {
     add({ id: "filhos_tem", tipo: "filhos_tem" });
     if (d.temFilhosMenores) {
       add({ id: "filhos_opcao", tipo: "filhos_opcao" });

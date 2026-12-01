@@ -71,3 +71,13 @@ export const familia: InscricaoDraft = {
   participacoes: [],
   whatsapp: "5511999990000",
 };
+
+/* Pai sem cônjuge, com um filho: forma dupla sozinho em pais e filhos. */
+export const paiSolteiro: InscricaoDraft = {
+  ...solteiro35,
+  temFilhosMenores: true,
+  filhosOpcao: "sim",
+  filhos: [{ nome: "Rafael Alberto Souza", nascimento: "2018-04-04" }],
+  papelPrincipal: "pai",
+  whatsapp: "5511999990000",
+};

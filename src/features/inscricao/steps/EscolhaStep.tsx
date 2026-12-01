@@ -34,7 +34,7 @@ export function EscolhaStep({ etapa }: { etapa: Etapa }) {
     case "casado":
       return escolherSimNao("Você é casado(a)?", d.principal.casado, (x, v) => ({ ...x, principal: { ...x.principal, casado: v } }));
     case "filhos_tem":
-      return escolherSimNao("Vocês têm filhos menores de 18 anos?", d.temFilhosMenores, (x, v) => ({ ...x, temFilhosMenores: v }));
+      return escolherSimNao(d.principal.casado ? "Vocês têm filhos menores de 18 anos?" : "Você tem filhos menores de 18 anos?", d.temFilhosMenores, (x, v) => ({ ...x, temFilhosMenores: v }));
     case "filho_mais": {
       const i = etapa.indice ?? 0;
       return escolherSimNao("Quer cadastrar mais um filho?", undefined, (x, v) => {

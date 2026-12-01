@@ -20,7 +20,7 @@ export function conjugeCadastrado(d: InscricaoDraft): boolean {
 }
 
 export function filhosCadastrados(d: InscricaoDraft): boolean {
-  return Boolean(d.principal.casado && d.temFilhosMenores && d.filhosOpcao === "sim" && d.filhos.length > 0);
+  return Boolean(d.temFilhosMenores && d.filhosOpcao === "sim" && d.filhos.length > 0);
 }
 
 /* Pessoas que vão virar inscritos, com idade na data do evento. */
