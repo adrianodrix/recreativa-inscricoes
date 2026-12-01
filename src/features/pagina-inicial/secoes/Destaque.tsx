@@ -64,7 +64,7 @@ export function Destaque({ evento, times, fase }: Props) {
 
       {times.length > 0 && (
         <ul className={styles.mascotes} aria-label="Equipes do evento">
-          {times.slice(0, 4).map((t) => (
+          {times.map((t) => (
             <li key={t.id}>
               <IconeTime imagemPath={t.imagem_path} cor={t.cor_padrao} icone={t.icone_padrao} tamanho={72} />
               <span>{t.nome}</span>
