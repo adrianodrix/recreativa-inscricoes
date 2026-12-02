@@ -28,7 +28,7 @@ describe("mensagens de WhatsApp", () => {
         },
       ],
     });
-    expect(texto).toContain("Olá, João!");
+    expect(texto).toContain("Há Deus, João! Paz de Deus seja. Sua inscrição");
     expect(texto).toContain("*Recreativa 2026*");
     expect(texto).toContain("sábado, 21 de novembro de 2026, das 08:00 às 17:00");
     expect(texto).toContain("• *João da Silva* (Jota)\n  Leva: Salgado");

@@ -45,6 +45,9 @@ export interface ContextoTimes {
 
 const primeiroNome = (nome: string) => nome.trim().split(/\s+/)[0] ?? nome;
 
+/* Saudação da igreja, usada na abertura de todas as mensagens. */
+const saudacao = (nome: string) => `Há Deus, ${nome}! Paz de Deus seja.`;
+
 function cabecalhoEvento(e: EventoMensagem): string {
   return [
     `📅 ${formatarDataExtenso(e.data_evento)}, das ${formatarHora(e.hora_inicio)} às ${formatarHora(e.hora_fim)}`,
@@ -67,7 +70,7 @@ function linhaPessoa(p: PessoaMensagem): string {
 
 export function mensagemConfirmacao(ctx: ContextoConfirmacao): string {
   const blocos = [
-    `Olá, ${primeiroNome(ctx.principal.nome)}! Sua inscrição na *${ctx.evento.nome}* está confirmada. 🎉`,
+    `${saudacao(primeiroNome(ctx.principal.nome))} Sua inscrição na *${ctx.evento.nome}* está confirmada. 🎉`,
     cabecalhoEvento(ctx.evento),
     ["*Inscritos:*", linhaPessoa(ctx.principal), ...ctx.dependentes.map(linhaPessoa)].join("\n"),
   ];
@@ -87,14 +90,14 @@ function blocoTimes(ctx: ContextoTimes): string {
 
 export function mensagemTimes(ctx: ContextoTimes, alteracao = false): string {
   const abertura = alteracao
-    ? `Olá, ${ctx.destinatario}! Houve uma mudança nos times da *${ctx.evento.nome}*. Confira:`
-    : `Olá, ${ctx.destinatario}! Os times da *${ctx.evento.nome}* estão montados. 🏆`;
+    ? `${saudacao(ctx.destinatario)} Houve uma mudança nos times da *${ctx.evento.nome}*. Confira:`
+    : `${saudacao(ctx.destinatario)} Os times da *${ctx.evento.nome}* estão montados. 🏆`;
   return [abertura, blocoTimes(ctx), "O mesmo time fica junto em todas as brincadeiras em grupo. Até lá! 🙌"].join("\n\n");
 }
 
 export function mensagemLembrete(ctx: ContextoTimes): string {
   return [
-    `Olá, ${ctx.destinatario}! A *${ctx.evento.nome}* começa em 1 hora. ⏰`,
+    `${saudacao(ctx.destinatario)} A *${ctx.evento.nome}* começa em 1 hora. ⏰`,
     cabecalhoEvento(ctx.evento),
     `*Times:*\n${blocoTimes(ctx)}`,
     ctx.evento.recomendacoes ? `*Recomendações importantes:*\n${ctx.evento.recomendacoes}` : "",
